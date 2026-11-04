@@ -1,0 +1,61 @@
+# MeshShift: handover
+
+State of the project and how to pick it up on any machine. Last updated 2026-11-02 (tenth
+session). Last private release **0.3.1** (still with the CAD tab). Since then, on `main`: the
+CAD and Model tabs were removed (kept on branch `model-tab-f5`), the Mesh tab and a view
+cube were added.
+
+- [PLAN.md](PLAN.md): iterations, what's built with numbers, what could come next.
+- [README.md](README.md): user guide.
+- [CLAUDE.md](CLAUDE.md): rules, code map, technical gotchas (for coding agents and people).
+
+## 1. Where things are
+
+| What | Where |
+| --- | --- |
+| Code | `https://github.com/mkulacki/MeshShift`, branch `main` |
+| Mesh → CAD work (CAD tab, Model tab F1–F5) | branch `model-tab-f5`, local only (with the history before 2026-11-04, in the owner's backup bundle) |
+| Releases | none on GitHub yet: history restarted 2026-11-04 when the repo went public (MIT); the next release is the first public one |
+| Benchmark scans | `scans/` (not committed, ask the owner): a housing (23k triangles), a casting (500k, partial), a pistol (836k) |
+
+## 2. Set up on a new device (Windows)
+
+```powershell
+git clone https://github.com/mkulacki/MeshShift.git
+cd MeshShift
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pytest              # 57 tests, ~3 s
+.venv\Scripts\python -m meshshift           # the app
+.venv\Scripts\python tools\smoke_mesh.py    # Mesh tab smoke run, screenshots in tools\shots\
+```
+
+Windows executable: `pip install -e ".[dev,build]"`, then `packaging\build.py --onefile`
+(zip + one-file exe, each checked with `MeshShift.exe --self-test`). Without OpenCASCADE
+the build should be much smaller than 0.3.1's ~750 MB (not rebuilt yet). An existing venv
+may still have `cadquery-ocp` installed; it's unused (`pip uninstall cadquery-ocp`).
+
+## 3. What is done
+
+- **Viewer and aligner** (Iterations 1–2): loading, views (clickable view cube, 26
+  directions, animated), units, datum planes, 3-2-1, undo/redo, projects.
+- **Mesh tab** (Iteration 5): reduce triangles with a target and / or a max deviation
+  (bound verified both ways), flatten a picked plane, feature-preserving smoothing of the
+  whole mesh or brushed areas. Edits are undoable and saved next to the project.
+
+Verification: 57 tests pass; `tools/smoke_mesh.py` passes on a generated noisy box, the
+housing and the pistol (reduce, undo/redo, flatten, smooth, brush, save + reopen);
+`tools/smoke_view.py` checks the view cube and the view shortcuts.
+
+## 4. What is next
+
+Ask the owner; proposals in PLAN.md → Iteration 5 → *Next* (speed of Reduce on big scans,
+a looser internal bound, smoothing preview, hole filling, debris removal). Also: a new
+release (0.4.0?) once the owner is happy with the Mesh tab.
+
+## 5. Open items and decisions
+
+- Decided 2026-11-02: focus on aligning and mesh tools; mesh → CAD parked on
+  `model-tab-f5` (local only, not on GitHub).
+- Working agreements: commit only when the owner asks; unit tests plus a real-app smoke
+  test with screenshots before reporting a feature done.
