@@ -4,17 +4,25 @@ Desktop tool for viewing, aligning and cleaning up triangle meshes (STL scans): 
 triangle count without losing geometry, flatten planes and smooth noise while keeping edges.
 See [PLAN.md](PLAN.md) for the iteration plan.
 
-## Download (Windows, nothing to install)
+## Download (Windows)
 
 From the [GitHub releases](https://github.com/mkulacki/MeshShift/releases):
 
-- `MeshShift-<version>-windows.zip`: extract it anywhere and double-click
-  `MeshShift\MeshShift.exe`. Starts fastest.
-- `MeshShift-<version>.exe`: a single file, double-click it. It unpacks itself on every start,
-  so the first window takes a little longer.
+- `MeshShift-<version>-setup.exe` (recommended): installs for your user, no admin rights.
+  Adds a Start-menu entry, opens `.meshshift` projects by double-click in Explorer and puts
+  MeshShift in *Open with* for `.stl` (optionally as the default). Uninstall in *Settings →
+  Apps*.
+- `MeshShift-<version>-windows.zip`: portable, nothing installed: extract it anywhere and
+  double-click `MeshShift\MeshShift.exe`.
 
 Windows SmartScreen may warn about an unknown publisher (the build isn't code-signed): choose
 *More info → Run anyway*. 64-bit Windows 10 or 11.
+
+**Updates.** The installed app checks GitHub for a newer release a few seconds after it
+starts (one request; turn it off in the menu: *Check for updates on start*). When one is
+out, it asks: *Update now* downloads the installer, checks its SHA-256 checksum, closes
+MeshShift (asking about unsaved work first), installs and starts it again; *Skip this
+version* stays quiet until the next one. *Menu → Check for updates…* checks at any time.
 
 ## Setup from source (Windows)
 
@@ -129,13 +137,28 @@ export it (Ctrl+E).
 
 ```powershell
 .venv\Scripts\python -m pip install -e ".[dev,build]"
-.venv\Scripts\python packaging\build.py --onefile
+winget install JRSoftware.InnoSetup                  # once, for --installer
+.venv\Scripts\python packaging\build.py --installer
 ```
 
-This writes `dist\MeshShift-<version>-windows.zip` and `dist\MeshShift-<version>.exe`
-(PyInstaller, spec in `packaging\MeshShift.spec`). Each build is checked with
-`MeshShift.exe --self-test`, which opens the window off screen and reduces and smooths a
-small mesh in a child process, like the Mesh tab does.
+This writes `dist\MeshShift-<version>-windows.zip` (PyInstaller, spec in
+`packaging\MeshShift.spec`) and `dist\MeshShift-<version>-setup.exe` with its `.sha256`
+(Inno Setup, script in `packaging\MeshShift.iss`); `--onefile` adds a one-file exe. The
+build is checked with `MeshShift.exe --self-test`, which opens the window off screen and
+reduces and smooths a small mesh in a child process, like the Mesh tab does.
+
+### Publishing a release
+
+Bump `__version__` in `meshshift/__init__.py` (and `version` in `pyproject.toml`), build,
+then upload the installer **and its checksum** (the update check looks for exactly these
+names on the latest release):
+
+```powershell
+gh release create v0.4.0 dist\MeshShift-0.4.0-setup.exe dist\MeshShift-0.4.0-setup.exe.sha256 `
+    dist\MeshShift-0.4.0-windows.zip --title "MeshShift 0.4.0" --notes-file notes.md
+```
+
+The release notes show in the update prompt (*Show Details*).
 
 ## License
 

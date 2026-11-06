@@ -30,6 +30,7 @@ def main() -> int:
     window.show()
     if len(sys.argv) > 1:
         window.open_file(sys.argv[1])
+    window.updater.check_later()
     return app.exec()
 
 

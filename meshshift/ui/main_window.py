@@ -34,6 +34,7 @@ from .align_panel import AlignPanel
 from .empty_state import EmptyState
 from .info_panel import InfoPanel
 from .mesh_panel import MeshPanel
+from .updater import Updater
 from .viewer import DisplayMode, MeshViewer
 from .workers import LoadMeshJob
 
@@ -64,6 +65,7 @@ class MainWindow(QMainWindow):
         self.setAcceptDrops(True)
 
         self.settings = QSettings("MeshShift", "MeshShift")
+        self.updater = Updater(self, self.settings)
         self.document: MeshDocument | None = None
         self._loading_job: LoadMeshJob | None = None
 
@@ -204,6 +206,11 @@ class MainWindow(QMainWindow):
                                       checked=True)
         self.about_act = self._action("About MeshShift", "mdi6.information-outline",
                                       self.show_about)
+        self.update_act = self._action("Check for &updates…", "mdi6.update",
+                                       lambda: self.updater.check(manual=True))
+        self.update_on_start_act = self._action(
+            "Check for updates on start", None, self.updater.set_check_on_start,
+            checkable=True, checked=self.updater.check_on_start)
 
     def _create_toolbar(self):
         tb = self.addToolBar("Main")
@@ -225,6 +232,8 @@ class MainWindow(QMainWindow):
         self.app_menu.addAction(self.export_act)
         self.app_menu.addAction(self.screenshot_act)
         self.app_menu.addSeparator()
+        self.app_menu.addAction(self.update_act)
+        self.app_menu.addAction(self.update_on_start_act)
         self.app_menu.addAction(self.about_act)
         self.app_menu.addAction(self.exit_act)
         tb.addWidget(self._menu_button("mdi6.menu", "Menu", self.app_menu))

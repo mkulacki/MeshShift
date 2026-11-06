@@ -1,14 +1,18 @@
 """Build the Windows release: ``dist/MeshShift-<version>-windows.zip`` (a
-folder with MeshShift.exe) and, with ``--onefile``, ``dist/MeshShift-<version>.exe``.
+folder with MeshShift.exe), with ``--onefile`` also ``dist/MeshShift-<version>.exe``,
+and with ``--installer`` ``dist/MeshShift-<version>-setup.exe`` plus its
+``.sha256`` (Inno Setup 6; the in-app update downloads these two).
 Each build is checked with ``MeshShift.exe --self-test`` before it counts.
 
-    .venv\\Scripts\\python packaging\\build.py [--onefile] [--dist FOLDER]
+    .venv\\Scripts\\python packaging\\build.py [--onefile] [--installer] [--dist FOLDER]
 
 One PyInstaller run makes both builds (the analysis is most of the time);
 the self-tests then run in parallel, while the folder is zipped.
 """
 
+import hashlib
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -40,6 +44,30 @@ def self_test(exe: Path) -> str:
     return text
 
 
+def find_iscc() -> Path:
+    candidates = [os.environ.get("ISCC"), shutil.which("ISCC")]
+    for base in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"),
+                 os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs")):
+        if base:
+            candidates.append(os.path.join(base, "Inno Setup 6", "ISCC.exe"))
+    for c in candidates:
+        if c and Path(c).is_file():
+            return Path(c)
+    raise SystemExit("Inno Setup 6 not found (winget install JRSoftware.InnoSetup, "
+                     "or set ISCC to ISCC.exe)")
+
+
+def installer(dist: Path) -> Path:
+    """The setup .exe from the (checked) folder build, and its checksum file."""
+    subprocess.run([str(find_iscc()), "/Q", f"/DAppVersion={__version__}",
+                    f"/DSourceDir={dist / 'MeshShift'}", f"/DOutputDir={dist}",
+                    str(ROOT / "packaging" / "MeshShift.iss")], check=True)
+    setup = dist / f"MeshShift-{__version__}-setup.exe"
+    digest = hashlib.sha256(setup.read_bytes()).hexdigest()
+    Path(f"{setup}.sha256").write_text(f"{digest}  {setup.name}\n", encoding="ascii")
+    return setup
+
+
 def zip_folder(dist: Path, name: str, archive: Path) -> None:
     files = sorted(p for p in (dist / name).rglob("*") if p.is_file())
     partial = archive.with_suffix(".zip.part")
@@ -52,6 +80,9 @@ def zip_folder(dist: Path, name: str, archive: Path) -> None:
 def main() -> None:
     args = sys.argv[1:]
     onefile = "--onefile" in args
+    with_installer = "--installer" in args
+    if with_installer:
+        find_iscc()  # fail before the long PyInstaller run
     dist = Path(args[args.index("--dist") + 1]).resolve() if "--dist" in args else ROOT / "dist"
     start = time.perf_counter()
     pyinstaller(dist, onefile)
@@ -82,8 +113,10 @@ def main() -> None:
     print("wrote", archive)
     if onefile:
         print("wrote", exe)
+    if with_installer:
+        print("wrote", installer(dist))
     end = time.perf_counter()
-    print(f"PyInstaller {built - start:.0f} s, checks and zip {end - built:.0f} s")
+    print(f"PyInstaller {built - start:.0f} s, checks, zip and installer {end - built:.0f} s")
 
 
 if __name__ == "__main__":

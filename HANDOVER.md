@@ -30,10 +30,11 @@ py -3.12 -m venv .venv
 .venv\Scripts\python tools\smoke_mesh.py    # Mesh tab smoke run, screenshots in tools\shots\
 ```
 
-Windows executable: `pip install -e ".[dev,build]"`, then `packaging\build.py --onefile`
-(zip + one-file exe, each checked with `MeshShift.exe --self-test`). Without OpenCASCADE
-the build should be much smaller than 0.3.1's ~750 MB (not rebuilt yet). An existing venv
-may still have `cadquery-ocp` installed; it's unused (`pip uninstall cadquery-ocp`).
+Windows release: `pip install -e ".[dev,build]"`, Inno Setup 6 (`winget install
+JRSoftware.InnoSetup`), then `packaging\build.py --installer` (zip + `-setup.exe` +
+`.sha256`, checked with `MeshShift.exe --self-test`; ~5 min; setup ~124 MB). Publishing and
+the in-app update: README → *Publishing a release*. An existing venv may still have
+`cadquery-ocp` installed; it's unused (`pip uninstall cadquery-ocp`).
 
 ## 3. What is done
 

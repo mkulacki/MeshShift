@@ -14,7 +14,7 @@ public (MIT) and `main`'s history restarted on 2026-11-04 without it.
 
 - Windows, Python 3.12 venv in `.venv`; always use `.venv/Scripts/python`. New machine:
   `py -3.12 -m venv .venv`, then `.venv/Scripts/python -m pip install -e ".[dev]"`.
-- Tests: `.venv/Scripts/python -m pytest` (59 tests, ~3 s, pytest-xdist with at most 4
+- Tests: `.venv/Scripts/python -m pytest` (65 tests, ~3 s, pytest-xdist with at most 4
   processes: more ran the machine out of memory; BLAS single-threaded in
   `tests/conftest.py`). `--run-slow` adds real-scan tests (`scans/`); `-n0` runs serially.
   App: `.venv/Scripts/python -m meshshift [file]`.
@@ -40,6 +40,8 @@ core/align.py          planes, grow_planar_region, 3-2-1 alignment transforms
 core/process.py        ProcessJob: a function in a spawned worker; a healthy worker stays as
                        the warm spare (prewarm()), cancelled ones are killed
 core/progress.py       Progress(callback).sub(a, b)
+core/update.py         GitHub latest release -> Release; download_installer (SHA-256 checked,
+                       GitHub download URLs only)
 core/mesh/
   decimate.py          quadric edge collapse in vectorised passes: unweighted plane quadrics
                        (+ boundary planes), candidates {optimum, ends, midpoint}, cheaper half
@@ -57,11 +59,15 @@ ui/mesh_panel.py       Mesh tab: Reduce card, Smooth card (Flatten plane / Smoot
 ui/align_panel.py      Align tab; ui/workers.py LoadMeshJob, ProcessRunner (ProcessJob → signals)
 ui/viewer.py           mesh actor (replace_mesh keeps the camera), overlays, pick callback;
                        set_view(direction) = every standard view, animated
+ui/updater.py          Updater: start-up / manual check, prompt (Update now / Skip / Later),
+                       download with progress, close window, run setup /SILENT
 ui/view_cube.py        clickable chamfered cube (26 directions) in its own layer-1 renderer
 tools/smoke_mesh.py    Mesh tab run: reduce, undo/redo, flatten, smooth, brush, save + reopen
 tools/smoke_view.py    view cube: hover, clicks on faces / edges / corners, view shortcuts
 tools/smoke_align.py   Align tab mid-plane: pick two sides, undo, non-parallel, from the list
-packaging/             PyInstaller: build.py (zip + one-file exe, --self-test, --dist DIR)
+tools/smoke_update.py  update flow with GitHub faked: prompt, skip, download, installer hand-off
+packaging/             PyInstaller: build.py (zip, --onefile, --installer, --self-test, --dist DIR);
+                       MeshShift.iss: Inno Setup, per user, fixed AppId, file associations
 ```
 
 ## Gotchas (learned the hard way)
@@ -121,5 +127,8 @@ packaging/             PyInstaller: build.py (zip + one-file exe, --self-test, -
   and `proximity` need networkx / rtree (not installed): use VTK or scipy instead.
 - Benchmarks: the editable install's import hook beats `PYTHONPATH`; to time another copy,
   drop the `editable` finder from `sys.meta_path`.
+- Installer: its [Run] entry starts the app even after a silent install (that's how an
+  update restarts it), so `Start-Process -Wait` on setup waits until the app is closed:
+  wait on the setup process only. The update check runs only in a frozen build.
 - Packaging: a windowed exe has no stdout (`--self-test` takes a report path); don't `cd`
   into `dist\` in a session that rebuilds.
