@@ -14,7 +14,7 @@ public (MIT) and `main`'s history restarted on 2026-11-04 without it.
 
 - Windows, Python 3.12 venv in `.venv`; always use `.venv/Scripts/python`. New machine:
   `py -3.12 -m venv .venv`, then `.venv/Scripts/python -m pip install -e ".[dev]"`.
-- Tests: `.venv/Scripts/python -m pytest` (65 tests, ~3 s, pytest-xdist with at most 4
+- Tests: `.venv/Scripts/python -m pytest` (66 tests, ~3 s, pytest-xdist with at most 4
   processes: more ran the machine out of memory; BLAS single-threaded in
   `tests/conftest.py`). `--run-slow` adds real-scan tests (`scans/`); `-n0` runs serially.
   App: `.venv/Scripts/python -m meshshift [file]`.

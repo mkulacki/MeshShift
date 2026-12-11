@@ -63,12 +63,13 @@ def main():
     updater.subprocess.Popen = lambda args, **kw: started.append(args)
 
     app = QApplication(sys.argv)
+    app.setApplicationName("MeshShift")
+    app.setOrganizationName("MeshShift-smoke")  # keep the user's settings untouched
     app.setQuitOnLastWindowClosed(False)  # the update closes the window
     apply_theme(app)
     w = MainWindow()
     w.resize(1300, 850)
     w.show()
-    saved = {k: w.settings.value(k) for k in ("update/skipped", "update/check_on_start")}
     w.settings.remove("update/skipped")
     failures = []
 
@@ -159,11 +160,6 @@ def main():
         finish()
 
     def finish():
-        for key, value in saved.items():
-            if value is None:
-                w.settings.remove(key)
-            else:
-                w.settings.setValue(key, value)
         print("FAILED: " + ", ".join(failures) if failures else "all update steps ok",
               flush=True)
         app.quit()

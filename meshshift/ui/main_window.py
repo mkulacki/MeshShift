@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, QSize, Qt, QThreadPool
+from PySide6.QtCore import QLocale, QSettings, QSize, Qt, QThreadPool
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -58,13 +59,15 @@ DISPLAY_MODE_ICONS = {
 
 class MainWindow(QMainWindow):
     def __init__(self):
+        # Spin boxes use a decimal point like every result text (not the system's comma).
+        QLocale.setDefault(QLocale.c())
         super().__init__()
         self.setWindowTitle("MeshShift")
         self.setWindowIcon(theme.icon("mdi6.cube-outline", theme.ACCENT))
         self.resize(1440, 900)
         self.setAcceptDrops(True)
 
-        self.settings = QSettings("MeshShift", "MeshShift")
+        self.settings = QSettings()  # organisation / application names from the QApplication
         self.updater = Updater(self, self.settings)
         self.document: MeshDocument | None = None
         self._loading_job: LoadMeshJob | None = None
@@ -549,8 +552,12 @@ class MainWindow(QMainWindow):
         return list(value or [])
 
     def _add_recent(self, path: Path):
-        files = [p for p in self._recent_files() if p != str(path)]
-        files.insert(0, str(path))
+        # Absolute paths, one entry per file whatever the case (Windows paths ignore case).
+        files, seen = [], set()
+        for p in [str(Path(path).resolve()), *self._recent_files()]:
+            if os.path.normcase(p) not in seen:
+                seen.add(os.path.normcase(p))
+                files.append(p)
         self.settings.setValue("recent_files", files[:MAX_RECENT])
         self._rebuild_recent()
 

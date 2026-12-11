@@ -1,9 +1,8 @@
 # MeshShift: handover
 
-State of the project and how to pick it up on any machine. Last updated 2026-11-02 (tenth
-session). Last private release **0.3.1** (still with the CAD tab). Since then, on `main`: the
+State of the project and how to pick it up on any machine. Last updated 2026-12-11. Last private release **0.3.1** (still with the CAD tab). Since then, on `main`: the
 CAD and Model tabs were removed (kept on branch `model-tab-f5`), the Mesh tab and a view
-cube were added.
+cube were added; then the in-app update (check GitHub, download, run the installer).
 
 - [PLAN.md](PLAN.md): iterations, what's built with numbers, what could come next.
 - [README.md](README.md): user guide.
@@ -25,7 +24,7 @@ git clone https://github.com/mkulacki/MeshShift.git
 cd MeshShift
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
-.venv\Scripts\python -m pytest              # 57 tests, ~3 s
+.venv\Scripts\python -m pytest              # 66 tests, ~3 s
 .venv\Scripts\python -m meshshift           # the app
 .venv\Scripts\python tools\smoke_mesh.py    # Mesh tab smoke run, screenshots in tools\shots\
 ```
@@ -44,9 +43,11 @@ the in-app update: README → *Publishing a release*. An existing venv may still
   (bound verified both ways), flatten a picked plane, feature-preserving smoothing of the
   whole mesh or brushed areas. Edits are undoable and saved next to the project.
 
-Verification: 57 tests pass; `tools/smoke_mesh.py` passes on a generated noisy box, the
+Verification: 66 tests pass; `tools/smoke_mesh.py` passes on a generated noisy box, the
 housing and the pistol (reduce, undo/redo, flatten, smooth, brush, save + reopen);
-`tools/smoke_view.py` checks the view cube and the view shortcuts.
+`tools/smoke_view.py` checks the view cube and the view shortcuts; `tools/smoke_align.py`
+the mid-plane; `tools/smoke_update.py` the update flow. Smoke scripts keep their settings
+under the organisation `MeshShift-smoke`, apart from the user's.
 
 ## 4. What is next
 
@@ -60,3 +61,9 @@ release (0.4.0?) once the owner is happy with the Mesh tab.
   `model-tab-f5` (local only, not on GitHub).
 - Working agreements: commit only when the owner asks; unit tests plus a real-app smoke
   test with screenshots before reporting a feature done.
+- Code signing: open. Smart App Control blocks unsigned apps with no override, and on this
+  dev machine it now and then blocks VTK DLLs in the venv on first load (smoke runs crash
+  with "DLL load failed"; a rerun passes). Signing the exe and installer needs a
+  certificate: the owner's call.
+- Smoke scripts need an unlocked screen: on the lock screen VTK can't start OpenGL
+  ("Failed to initialize OpenGL functions", then a crash).

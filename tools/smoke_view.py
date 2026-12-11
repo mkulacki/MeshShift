@@ -36,6 +36,8 @@ def main():
     from meshshift.ui.theme import apply_theme
 
     app = QApplication(sys.argv)
+    app.setApplicationName("MeshShift")
+    app.setOrganizationName("MeshShift-smoke")  # keep the user's settings untouched
     apply_theme(app)
     w = MainWindow()
     w.resize(1500, 950)

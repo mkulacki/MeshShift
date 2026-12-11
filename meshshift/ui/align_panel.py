@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import numpy as np
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -251,6 +251,7 @@ class AlignPanel(QWidget):
         self.feature_list = QListWidget(objectName="featureList")
         self.feature_list.setSelectionMode(QListWidget.ExtendedSelection)
         self.feature_list.setVerticalScrollMode(QListWidget.ScrollPerPixel)
+        self.feature_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.feature_list.itemSelectionChanged.connect(self._on_feature_selection)
         card.body.addWidget(self.feature_list)
         self.feature_hint = QLabel("Ctrl+click two parallel planes, then Mid-plane, for "
@@ -556,7 +557,7 @@ class AlignPanel(QWidget):
             row.visibility_toggled.connect(lambda v, f=f: self._set_visible(f, v))
             row.rename_committed.connect(lambda name, f=f: self._rename(f, name))
             row.delete_clicked.connect(lambda f=f: self._delete([f]))
-            item.setSizeHint(row.sizeHint())
+            item.setSizeHint(QSize(0, row.sizeHint().height()))  # width: the list's (labels elide)
             self.feature_list.addItem(item)
             self.feature_list.setItemWidget(item, row)
             item.setSelected(f.name in selected)

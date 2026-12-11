@@ -36,6 +36,8 @@ def run(report: str | None = None) -> int:
         from .ui.main_window import MainWindow
 
         app = QApplication.instance() or QApplication(sys.argv[:1])
+        app.setApplicationName("MeshShift")
+        app.setOrganizationName("MeshShift")
         window = MainWindow()
         window.show()
         app.processEvents()

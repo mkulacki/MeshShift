@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 
 from ..core.align import PlaneFeature
 from . import theme
+from .info_panel import ElidedLabel
 
 KIND_LABELS = {"points": "Points", "region": "Region", "mid-plane": "Mid-plane"}
 
@@ -40,7 +41,7 @@ class FeatureRow(QWidget):
 
         text = QVBoxLayout()
         text.setSpacing(0)
-        self.name_label = QLabel(feature.name, objectName="featureName")
+        self.name_label = ElidedLabel(feature.name, objectName="featureName")
         self.name_edit = QLineEdit(feature.name, objectName="featureNameEdit")
         self.name_edit.hide()
         self.name_edit.installEventFilter(self)
@@ -48,7 +49,7 @@ class FeatureRow(QWidget):
         detail = feature.describe()
         if feature.plane.gap is not None or feature.plane.rms:
             detail += f" {unit_symbol}"
-        self.detail_label = QLabel(f"{KIND_LABELS.get(feature.kind, feature.kind)} · {detail}",
+        self.detail_label = ElidedLabel(f"{KIND_LABELS.get(feature.kind, feature.kind)} · {detail}",
                                    objectName="featureDetail")
         text.addWidget(self.name_label)
         text.addWidget(self.name_edit)

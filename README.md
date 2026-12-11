@@ -16,7 +16,9 @@ From the [GitHub releases](https://github.com/mkulacki/MeshShift/releases):
   double-click `MeshShift\MeshShift.exe`.
 
 Windows SmartScreen may warn about an unknown publisher (the build isn't code-signed): choose
-*More info → Run anyway*. 64-bit Windows 10 or 11.
+*More info → Run anyway*. With Smart App Control on (Windows 11), unsigned apps are blocked
+outright, with no way to run them: use the portable zip on another PC or turn Smart App
+Control off. 64-bit Windows 10 or 11.
 
 **Updates.** The installed app checks GitHub for a newer release a few seconds after it
 starts (one request; turn it off in the menu: *Check for updates on start*). When one is
